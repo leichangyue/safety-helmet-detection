@@ -12,7 +12,9 @@
 
 ## Windows 快速开始
 
-建议使用 Python 3.12。以下命令从仓库根目录执行，直接调用虚拟环境的解释器。
+建议使用 Python 3.12。以下命令从仓库根目录执行。
+
+### 1. 安装依赖
 
 ```powershell
 py -3.12 -m venv .venv
@@ -20,9 +22,20 @@ $python = '.\.venv\Scripts\python.exe'
 & $python -m pip install -r yolo_serve/requirements.txt -r yolo_desktop/requirements.txt
 ```
 
-准备一个你有权使用的 Ultralytics YOLO 检测权重，类别名至少包含 `person`、`head` 和 `safety_helmet`。源码仓库不附模型或数据集。通用 COCO 权重缺少安全帽业务所需类别；请使用适配该类别表的权重。
+### 2. 下载推理权重
 
-将权重放入 `yolo_serve/models/checkpoints/`，双击 `start-desktop.cmd`，进入「设置」选择模型。也可先指定缓存中的权重，再从同一个 PowerShell 窗口启动：
+在 [模型 Releases](https://github.com/leichangyue/safety-helmet-detection/releases/tag/model-v1) 下载 `train-2-20261204-015740-yolo12n-best.pt`，保留文件名并放入 `yolo_serve/models/checkpoints/`。也可用 PowerShell 下载：
+
+```powershell
+New-Item -ItemType Directory -Force 'yolo_serve/models/checkpoints' | Out-Null
+Invoke-WebRequest -Uri 'https://github.com/leichangyue/safety-helmet-detection/releases/download/model-v1/train-2-20261204-015740-yolo12n-best.pt' -OutFile 'yolo_serve/models/checkpoints/train-2-20261204-015740-yolo12n-best.pt'
+```
+
+发布版可直接推理，无需准备训练数据。发布页提供 SHA-256 校验值。
+
+### 3. 启动桌面端
+
+双击 `start-desktop.cmd`，打开「实时值守」并点击开始检测。使用其他权重时，可以在「设置」中选择模型，或者通过 `YOLO_MONITOR_MODEL` 指定文件。自备权重的类别名至少包含 `person`、`head` 和 `safety_helmet`。
 
 ```powershell
 $env:YOLO_MONITOR_MODEL = 'C:\path\to\helmet-detector.pt'
@@ -33,7 +46,7 @@ $env:YOLO_MONITOR_MODEL = 'C:\path\to\helmet-detector.pt'
 
 ## Web 与 API
 
-可选的 Vue 3 控制台使用同一个 FastAPI 后端。先设置上节的权重路径，在仓库根目录运行：
+可选的 Vue 3 控制台使用同一个 FastAPI 后端。准备好默认或自定义权重后，在仓库根目录运行：
 
 ```powershell
 Push-Location yolo_web
