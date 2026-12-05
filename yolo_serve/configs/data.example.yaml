@@ -1,0 +1,7 @@
+# Copy to data.yaml and set path to the root of your YOLO dataset.
+path: /path/to/your/dataset
+train: train/images
+val: val/images
+test: test/images
+nc: 5
+names: [head, ordinary_clothes, person, reflective_vest, safety_helmet]
